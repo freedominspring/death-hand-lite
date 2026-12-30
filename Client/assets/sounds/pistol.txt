@@ -1,0 +1,15 @@
+﻿Output filename:
+pistol.mp3
+
+Save location:
+local/assets/sounds/pistol.mp3
+
+Used when:
+The pistol fires.
+
+ElevenLabs prompt:
+Single pistol shot for a retro first person zombie shooter, punchy close-range muzzle blast, compact mechanical snap, short tail, not too realistic, arcade game-ready sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.18 to 0.45 seconds.
+

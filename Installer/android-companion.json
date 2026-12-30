@@ -1,0 +1,8 @@
+{
+  "Version": "0.1.6-dev38",
+  "Revision": "9c1f780d71dad667e2f9aff2db7381bd74f033c5",
+  "Files": [
+    {"Name":"DeathHandLite-Android-Candidate.apk","Sha256":"D4D25809DA19CFC59C4E164BB1DB3028B728519B4DDD8159B86353D9F70C93F6"},
+    {"Name":"DeathHandLite-Android-Source.zip","Sha256":"F5034CC757905229BAA80FDA5A1F7BF4D85A37A86F3267438A36667A1A5D0535"}
+  ]
+}

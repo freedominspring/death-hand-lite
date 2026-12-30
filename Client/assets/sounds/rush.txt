@@ -1,0 +1,15 @@
+﻿Output filename:
+rush.mp3
+
+Save location:
+local/assets/sounds/rush.mp3
+
+Used when:
+A horde rush begins.
+
+ElevenLabs prompt:
+Short horde rush warning sting for a zombie survival shooter, tense low brass-like synthetic hit, rising distorted alarm pulse, distant zombie crowd swell, urgent but not musical, game-ready alert sound, no voice, no melody, under 2 seconds.
+
+Recommended duration:
+1.0 to 1.8 seconds.
+

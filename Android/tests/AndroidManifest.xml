@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.melodiumhouse.deathhandlite.qa">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <application android:label="Lite emulator instrumentation"/>
+  <instrumentation android:name="com.melodiumhouse.deathhandlite.CareerCheck" android:targetPackage="com.melodiumhouse.deathhandlite"/>
+  <instrumentation android:name="com.melodiumhouse.deathhandlite.EffectsCheck" android:targetPackage="com.melodiumhouse.deathhandlite"/>
+  <instrumentation android:name="com.melodiumhouse.deathhandlite.WallBuyActivityCheck" android:targetPackage="com.melodiumhouse.deathhandlite"/>
+  <instrumentation android:name="com.melodiumhouse.deathhandlite.MatchStartupCheck" android:targetPackage="com.melodiumhouse.deathhandlite"/>
+</manifest>

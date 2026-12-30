@@ -1,0 +1,15 @@
+﻿Output filename:
+trap.mp3
+
+Save location:
+local/assets/sounds/trap.mp3
+
+Used when:
+The player activates a room trap.
+
+ElevenLabs prompt:
+Industrial trap activation sound for a horror bunker shooter, heavy electric switch, machinery powering up, sparks and low mechanical rumble, dangerous and punchy, no voice, no music, minimal ambience, under 2 seconds.
+
+Recommended duration:
+1.0 to 1.8 seconds.
+

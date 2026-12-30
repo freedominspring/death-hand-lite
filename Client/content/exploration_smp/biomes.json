@@ -1,0 +1,16 @@
+{
+  "dayLengthSeconds": 1800,
+  "nightEnemyRule": "Hostile monsters and enemy patrols spawn from server-authoritative rules only during night unless a dungeon/event overrides it.",
+  "biomes": [
+    { "id": "peaceful_forest", "name": "Peaceful Forest", "allowsVillages": true, "nightEnemies": true, "theme": "woods, wildlife, resources, occasional friendly villages" },
+    { "id": "zombie_apocalypse", "name": "Zombie Apocalypse", "allowsVillages": false, "nightEnemies": true, "theme": "ruined streets, barricades, scavenging, undead after dark" },
+    { "id": "oppressed_germany", "name": "Oppressed Germany", "allowsVillages": true, "nightEnemies": true, "theme": "occupied towns, stone roads, patrol schedules, resistance NPCs" },
+    { "id": "river_valley", "name": "River Valley", "allowsVillages": true, "nightEnemies": true, "theme": "bridges, farms, fishing villages, bandit crossings" },
+    { "id": "industrial_ruins", "name": "Industrial Ruins", "allowsVillages": false, "nightEnemies": true, "theme": "factories, rail yards, scrap, hostile scavengers" },
+    { "id": "snowy_highlands", "name": "Snowy Highlands", "allowsVillages": true, "nightEnemies": true, "theme": "mountain passes, cabins, frost hazards" },
+    { "id": "desert_outpost", "name": "Desert Outpost", "allowsVillages": true, "nightEnemies": true, "theme": "dry canyons, adobe settlements, raiders" },
+    { "id": "futurist_zone", "name": "Futurist Zone", "allowsVillages": true, "nightEnemies": true, "theme": "hover roads, energy pylons, aliens, flying saucers, science fast travel" },
+    { "id": "alien_crashlands", "name": "Alien Crashlands", "allowsVillages": false, "nightEnemies": true, "theme": "crystal fields, wrecked saucers, rare sci-fi resources" },
+    { "id": "deep_dungeon", "name": "Deep Dungeon", "allowsVillages": false, "nightEnemies": true, "theme": "infinitely descending underground danger and rewards" }
+  ]
+}

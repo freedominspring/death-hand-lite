@@ -1,0 +1,15 @@
+﻿Output filename:
+door.mp3
+
+Save location:
+local/assets/sounds/door.mp3
+
+Used when:
+The player opens a buyable door.
+
+ElevenLabs prompt:
+Heavy bunker door unlocking and sliding open, old metal latch, hydraulic scrape, industrial horror bunker, short and punchy game interaction sound, no voice, no music, minimal ambience, under 2 seconds.
+
+Recommended duration:
+1.0 to 1.8 seconds.
+

@@ -1,0 +1,15 @@
+﻿Output filename:
+rifle.mp3
+
+Save location:
+local/assets/sounds/rifle.mp3
+
+Used when:
+The rifle fires.
+
+ElevenLabs prompt:
+Battle rifle shot for a dark retro zombie shooter, sharp powerful muzzle crack, mechanical action snap, controlled low-end punch, short tail, game-ready sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.22 to 0.55 seconds.
+

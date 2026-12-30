@@ -1,0 +1,15 @@
+﻿Output filename:
+dry.mp3
+
+Save location:
+local/assets/sounds/dry.mp3
+
+Used when:
+The weapon is empty or the player cannot buy something.
+
+ElevenLabs prompt:
+Dry empty gun click, close microphone, small metal trigger and chamber click, clear negative feedback sound for a shooter game, very short, no voice, no music, no ambience.
+
+Recommended duration:
+0.12 to 0.3 seconds.
+

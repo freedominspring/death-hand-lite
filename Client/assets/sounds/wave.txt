@@ -1,0 +1,15 @@
+﻿Output filename:
+wave.mp3
+
+Save location:
+local/assets/sounds/wave.mp3
+
+Used when:
+A new wave begins or the last zombie warning triggers.
+
+ElevenLabs prompt:
+Short new wave warning sting for a retro zombie survival game, ominous analog synth hit, quick rising tension, bunker alarm flavor, strong but not musical, no voice, no melody, no ambience, under 2 seconds.
+
+Recommended duration:
+0.9 to 1.5 seconds.
+

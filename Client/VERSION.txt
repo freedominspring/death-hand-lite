@@ -1,0 +1,5 @@
+Death Hand Lite
+Version: 0.1.39
+Release: 0.1.39+20261230T021239Z
+Created UTC: 2026-12-30T02:12:39Z
+Platform: Windows x64, offline

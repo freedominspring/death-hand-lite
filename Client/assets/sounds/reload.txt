@@ -1,0 +1,15 @@
+﻿Output filename:
+reload.mp3
+
+Save location:
+local/assets/sounds/reload.mp3
+
+Used when:
+The player starts or finishes a reload.
+
+ElevenLabs prompt:
+Fast weapon reload Foley for a retro first person shooter, magazine movement, metal slide, shell and mechanism clicks, close and tactile, dry game-ready sound effect, no voice, no music, no ambience, under 2 seconds.
+
+Recommended duration:
+0.8 to 1.4 seconds.
+

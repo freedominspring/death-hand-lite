@@ -1,0 +1,16 @@
+{
+  "generatorVersion": 1,
+  "chunkSize": 16,
+  "blocks": [
+    { "id": 0, "key": "air", "name": "Air", "solid": false, "destructible": false },
+    { "id": 1, "key": "grass", "name": "Grass", "solid": true, "destructible": true, "tool": "shovel" },
+    { "id": 2, "key": "dirt", "name": "Dirt", "solid": true, "destructible": true, "tool": "shovel" },
+    { "id": 3, "key": "stone", "name": "Stone", "solid": true, "destructible": true, "tool": "pickaxe" },
+    { "id": 4, "key": "apocalypse_concrete", "name": "Apocalypse Concrete", "solid": true, "destructible": true, "tool": "pickaxe" },
+    { "id": 5, "key": "castle_stone", "name": "Castle Stone", "solid": true, "destructible": true, "tool": "pickaxe" },
+    { "id": 6, "key": "forest_loam", "name": "Forest Loam", "solid": true, "destructible": true, "tool": "shovel" },
+    { "id": 7, "key": "futurist_alloy", "name": "Futurist Alloy", "solid": true, "destructible": true, "tool": "plasma_cutter" },
+    { "id": 8, "key": "alien_crystal", "name": "Alien Crystal", "solid": true, "destructible": true, "tool": "plasma_cutter" },
+    { "id": 9, "key": "bedrock", "name": "Bedrock", "solid": true, "destructible": false }
+  ]
+}

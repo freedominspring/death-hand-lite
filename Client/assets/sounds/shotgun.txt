@@ -1,0 +1,15 @@
+﻿Output filename:
+shotgun.mp3
+
+Save location:
+local/assets/sounds/shotgun.mp3
+
+Used when:
+The shotgun fires.
+
+ElevenLabs prompt:
+Pump shotgun blast for a retro first person zombie shooter, huge close muzzle boom, crunchy low-end punch, short aggressive tail, satisfying arcade weapon sound, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.35 to 0.75 seconds.
+

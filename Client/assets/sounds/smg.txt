@@ -1,0 +1,15 @@
+﻿Output filename:
+smg.mp3
+
+Save location:
+local/assets/sounds/smg.mp3
+
+Used when:
+The SMG fires.
+
+ElevenLabs prompt:
+Single SMG shot for a retro zombie shooter, short rapid-fire capable muzzle pop, snappy mechanical bolt click, light low-end punch, clean arcade weapon sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.08 to 0.2 seconds.
+

@@ -1,0 +1,15 @@
+﻿Output filename:
+armor.mp3
+
+Save location:
+local/assets/sounds/armor.mp3
+
+Used when:
+The player collects an armor pickup.
+
+ElevenLabs prompt:
+Short futuristic armor pickup sound for a dark retro first person zombie shooter, bright blue shield energy, metallic plate snap, clean rising synth chime, satisfying but not magical, game-ready sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.5 to 0.9 seconds.
+

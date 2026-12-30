@@ -1,0 +1,15 @@
+﻿Output filename:
+armorhit.mp3
+
+Save location:
+local/assets/sounds/armorhit.mp3
+
+Used when:
+A zombie attack is mostly absorbed by the player's armor.
+
+ElevenLabs prompt:
+Short armor impact sound, zombie claw striking tactical body armor, dull metal and kevlar thud with a small blue energy crackle, punchy defensive hit confirmation, dry game-ready sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.25 to 0.5 seconds.
+

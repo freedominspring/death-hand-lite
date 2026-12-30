@@ -1,0 +1,13 @@
+{
+  "attributes": ["strength", "wisdom", "intelligence", "dexterity", "endurance", "charisma", "luck"],
+  "fastTravel": [
+    { "id": "arcane_waystone", "name": "Arcane Waystone", "unlock": "magic_attunement", "type": "magic" },
+    { "id": "quantum_transit_beacon", "name": "Quantum Transit Beacon", "unlock": "futurist_zone_discovery", "type": "science" }
+  ],
+  "weapons": [
+    { "id": "smp_repeater", "name": "Frontier Repeater", "theme": "crafted ballistic rifle" },
+    { "id": "ce_inspired_battle_rifle", "name": "M7 Ringbreaker Rifle", "theme": "sci-fi precision rifle inspired by classic arena shooters without copying protected designs" },
+    { "id": "spellfocus_sidearm", "name": "Spellfocus Sidearm", "theme": "magic-channeling pistol" }
+  ],
+  "npcRoles": ["villager", "merchant", "guard", "magician", "banker", "quest_giver"]
+}

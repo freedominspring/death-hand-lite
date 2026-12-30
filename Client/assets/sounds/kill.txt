@@ -1,0 +1,15 @@
+﻿Output filename:
+kill.mp3
+
+Save location:
+local/assets/sounds/kill.mp3
+
+Used when:
+A zombie dies.
+
+ElevenLabs prompt:
+Zombie kill confirmation sound, heavy wet collapse impact with a satisfying low thump and short bright score tick, retro first person survival shooter, clean game-ready sound effect, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.45 to 0.9 seconds.
+

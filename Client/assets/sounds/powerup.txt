@@ -1,0 +1,15 @@
+﻿Output filename:
+powerup.mp3
+
+Save location:
+local/assets/sounds/powerup.mp3
+
+Used when:
+The player collects most pickups, including ammo, health, max ammo, double points, speed, insta-kill, and nuke.
+
+ElevenLabs prompt:
+Retro survival shooter powerup pickup sound, bright analog synth sparkle, quick rising energy sweep, satisfying collectible chime, dark bunker arcade style, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.45 to 0.9 seconds.
+

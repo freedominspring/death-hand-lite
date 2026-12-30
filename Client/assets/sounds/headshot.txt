@@ -1,0 +1,15 @@
+﻿Output filename:
+headshot.mp3
+
+Save location:
+local/assets/sounds/headshot.mp3
+
+Used when:
+The player lands a headshot.
+
+ElevenLabs prompt:
+Crisp headshot confirmation sound for a zombie shooter, sharp metallic tick, small glassy crack, satisfying high frequency ping layered with a soft gore impact, clean game UI feedback, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.25 to 0.55 seconds.
+

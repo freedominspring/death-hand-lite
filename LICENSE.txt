@@ -1,0 +1,17 @@
+Death Hand Lite Attribution License
+
+Copyright (c) 2026 Joseph Leo Hickey III / Melodium House.
+
+Everyone is free to use, copy, modify, merge, publish, distribute,
+sublicense, and sell this work, in source or compiled form, for any
+purpose, including commercial use. The only condition is that any
+distributed copy or substantial portion, including modified versions and
+installers, credits either Melodium House or Joseph Leo Hickey III. A
+credit in the license, documentation, or in-game credits is sufficient.
+
+This grant applies only to material the copyright holders have the right
+to license. Third-party materials remain under their own terms.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. TO THE EXTENT
+PERMITTED BY LAW, THE COPYRIGHT HOLDERS ARE NOT LIABLE FOR ANY CLAIM,
+DAMAGE, OR OTHER LIABILITY ARISING FROM USE OF THE WORK.

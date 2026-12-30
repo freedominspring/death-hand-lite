@@ -1,0 +1,15 @@
+﻿Output filename:
+hit.mp3
+
+Save location:
+local/assets/sounds/hit.mp3
+
+Used when:
+The player hits a zombie.
+
+ElevenLabs prompt:
+Short zombie bullet impact hit marker sound, wet flesh thump with a tiny crunchy layer and subtle UI tick, dark arcade shooter style, clean and punchy, no voice, no music, no ambience, under 1 second.
+
+Recommended duration:
+0.18 to 0.45 seconds.
+

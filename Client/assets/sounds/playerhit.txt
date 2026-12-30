@@ -1,0 +1,15 @@
+﻿Output filename:
+playerhit.mp3
+
+Save location:
+local/assets/sounds/playerhit.mp3
+
+Used when:
+A zombie attack damages the player's health.
+
+ElevenLabs prompt:
+Short first person player damage sound for a zombie shooter, painful body impact, cloth and flesh thud, urgent low punch, no spoken voice, no scream, no music, no ambience, clean game-ready sound effect under 1 second.
+
+Recommended duration:
+0.25 to 0.6 seconds.
+
