@@ -4,6 +4,7 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -150,6 +151,23 @@ public final class MatchStartupCheck extends Instrumentation {
         }
         result.putString("feedback","two plain drafts");
     }
+    private static void verifyControls(MainActivity a,long owner) throws Exception {
+        var prefs=a.getSharedPreferences("lite_mobile_test_1",0);
+        prefs.edit().putFloat("pad:"+owner+":sensitivity",1f).apply();
+        click(a,"Settings");
+        click(a,"Controller layout");
+        Button[] rows=(Button[])field(a,"menuButtons").get(a);
+        for(Button row:rows)if(row.getText().toString().startsWith("Look sensitivity"))row.requestFocusFromTouch();
+        for(int key:new int[]{KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_RIGHT}){
+            a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,key));
+            a.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,key));
+            float gain=new PadLayout(prefs,owner).sensitivity;
+            if(gain!=(key==KeyEvent.KEYCODE_DPAD_LEFT?.9f:1f))
+                throw new AssertionError("Controls sensitivity adjustment failed: "+gain);
+        }
+        click(a,"Back");
+        click(a,"Back");
+    }
     private static void verifyPlans(MainActivity a,boolean survival) throws Exception {
         int active=field(a,"map").getInt(a);
         Object[] banks=(Object[])field(a,survival?"hordeMaps":"dmMaps").get(a);
@@ -203,6 +221,7 @@ public final class MatchStartupCheck extends Instrumentation {
                 }
                 var menu=MainActivity.class.getDeclaredMethod("showMenu",int.class);menu.setAccessible(true);menu.invoke(a,0);
                 verifyFeedback(a,result);
+                verifyControls(a,owners[0]);
                 click(a,survival?"Horde Survival":"Deathmatch");
                 verifyPlans(a,survival);
                 result.putString("floorPlans",survival?"2 story layouts":"9 multiplayer layouts");
@@ -283,8 +302,12 @@ public final class MatchStartupCheck extends Instrumentation {
                             +" live HUD snapshots="+changes+" seconds="+seats[0][10]+" team score="+teams[0]+":"+teams[1]);
                         if(survival&&!two) {
                             View v=(View)field(a,"overlay").get(a);
+                            View toggle=(View)field(a,"touchToggle").get(a);
+                            var box=(android.widget.FrameLayout.LayoutParams)toggle.getLayoutParams();
+                            if(box.rightMargin<Math.round(100*v.getResources().getDisplayMetrics().density))
+                                throw new AssertionError("Touch toggle overlaps the map hit area");
                             if(!field(a,"touchVisible").getBoolean(a))
-                                runOnMainSync(()->{try{((View)field(a,"touchToggle").get(a)).performClick();}catch(Exception ex){throw new RuntimeException(ex);}});
+                                runOnMainSync(toggle::performClick);
                             float x=v.getWidth()*((float[])field(v,"bx").get(v))[0];
                             float y=v.getHeight()*((float[])field(v,"by").get(v))[0];
                             long down=SystemClock.uptimeMillis();

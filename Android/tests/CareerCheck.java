@@ -2,6 +2,7 @@ package com.melodiumhouse.deathhandlite;
 
 import android.app.Instrumentation;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import java.util.Arrays;
 import java.util.UUID;
 
@@ -105,6 +106,15 @@ public final class CareerCheck extends Instrumentation {
                 check(MainActivity.nativeBoardOrder(2,1,full,order)==0&&order[0]==11&&order[11]==10,"Full FFA bot leader");
                 check(MainActivity.nativeBoardOrder(2,1,full,slots)<0&&MainActivity.nativeBoardOrder(2,1,new int[11],slots)<0,
                     "Reject short scoreboard buffers");
+                check(MainActivity.marketMinerLabel(0,"rig-1").equals(Careers.MINERS[0]+" · rig-1"),"Short Windows miner ID");
+                check(MainActivity.marketMinerLabel(1,"12345678-1234-1234-1234-1234567890ab").equals(Careers.MINERS[1]+" · 123456"),"Android miner label");
+                check(MainActivity.acceptsMatchKey(true,false,-1,KeyEvent.KEYCODE_BACK),"System Back pauses split-screen");
+                check(!MainActivity.acceptsMatchKey(true,false,-1,KeyEvent.KEYCODE_W)
+                    &&!MainActivity.acceptsMatchKey(true,false,-1,KeyEvent.KEYCODE_P)
+                    &&MainActivity.acceptsMatchKey(false,false,-1,KeyEvent.KEYCODE_W),"Keyboard controls are solo only");
+                check(!MainActivity.acceptsMatchKey(true,true,-1,KeyEvent.KEYCODE_BACK)
+                    &&!MainActivity.acceptsMatchKey(false,true,1,KeyEvent.KEYCODE_BUTTON_START)
+                    &&MainActivity.acceptsMatchKey(true,true,1,KeyEvent.KEYCODE_BUTTON_START),"Only assigned pads can pause");
                 int[] seats={-1,-1};MainActivity.assignPads(Arrays.asList(18,7),7,seats);
                 check(seats[0]==7&&seats[1]==18,"Starting pad owns Player 1 despite reverse enumeration");
                 MainActivity.assignPads(Arrays.asList(23,18,7),-1,seats);

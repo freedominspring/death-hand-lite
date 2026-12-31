@@ -150,6 +150,7 @@ public final class MainActivity extends Activity implements InputManager.InputDe
     private final int secondPerk=nativeClassLimit(4),dotXp=nativeClassLimit(5);
     private int editSeat;
     private final int[] matchAwards=new int[2];
+    private static final int MAP_HIT_DP=100, TOUCH_TOGGLE_WIDTH_DP=135;
     private boolean touchVisible=true;
     private volatile boolean resultRecorded, resultPending;
     private int map, survivalMap, deathmatchMap, mode, bots, primary, menuRow=0;
@@ -1345,7 +1346,13 @@ public final class MainActivity extends Activity implements InputManager.InputDe
             add(p,buttons,"List or send an item",()->{
                 List<String> k=new ArrayList<>(),names=new ArrayList<>();
                 try(Cursor c=career.rows("SELECT kind,serial FROM card WHERE p=? ORDER BY kind,serial",id)){while(c.moveToNext()){k.add(Careers.cardKey(c.getInt(0),c.getLong(1)));names.add(Careers.CARD[c.getInt(0)]+" #"+c.getLong(1));}}
-                try(Cursor c=career.rows("SELECT kind,id FROM miner WHERE p=? ORDER BY kind,id",id)){while(c.moveToNext()){k.add(c.getString(1));names.add(Careers.MINERS[c.getInt(0)]+" · "+c.getString(1).substring(0,6));}}
+                try(Cursor c=career.rows("SELECT kind,id FROM miner WHERE p=? ORDER BY kind,id",id)){
+                    while(c.moveToNext()){
+                        String key=c.getString(1);
+                        k.add(key);
+                        names.add(marketMinerLabel(c.getInt(0),key));
+                    }
+                }
                 if(k.isEmpty()){msg("No cards or miners owned.");return;}
                 new PadDialog(this).setTitle("Choose item").setItems(names.toArray(new String[0]),(d,i)->{
                     assetActions(id,k.get(i),names.get(i),10);
@@ -1386,6 +1393,10 @@ public final class MainActivity extends Activity implements InputManager.InputDe
             else tradeAction(id,key,label,8,i-1);
         }).setNegativeButton("Back",null).show();
     }
+    static String marketMinerLabel(int kind,String key){
+        // Windows saves can use short IDs such as rig-1.
+        return Careers.MINERS[kind]+" · "+key.substring(0,Math.min(6,key.length()));
+    }
     private void assetActions(long id,String key,String label,int page){
         new PadDialog(this).setTitle(label).setItems(new String[]{"List for GOLD","Send to profile"},(dlg,option)->{
             tradeAction(id,key,label,page,option);
@@ -1424,7 +1435,7 @@ public final class MainActivity extends Activity implements InputManager.InputDe
             if(count>0)selectMenuRow(menuRow==count&&direction>0?0:Math.floorMod(menuRow+direction,count));
             return;
         }
-        if((menuPage!=1&&menuPage!=17)||menuRow<0||menuRow>=menuButtons.length)return;
+        if((menuPage!=1&&menuPage!=12&&menuPage!=17)||menuRow<0||menuRow>=menuButtons.length)return;
         Object action=menuButtons[menuRow].getTag();
         if(action instanceof java.util.function.IntConsumer)((java.util.function.IntConsumer)action).accept(direction);
     }
@@ -1516,8 +1527,9 @@ public final class MainActivity extends Activity implements InputManager.InputDe
         touchToggle.setAllCaps(false); touchToggle.setTextSize(12); touchToggle.setFocusable(false);
         touchToggle.setTextColor(INK); touchToggle.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xc42d3843));
         touchToggle.setOnClickListener(v->{touchVisible=!touchVisible; input.clearTouch(); overlay.clear(); updateToggle();});
-        FrameLayout.LayoutParams box=new FrameLayout.LayoutParams(dp(135),dp(42),Gravity.TOP|Gravity.END);
-        box.topMargin=dp(4);box.rightMargin=dp(55);
+        // Keep the toggle clear of the map and pause hit areas on the physical right.
+        FrameLayout.LayoutParams box=new FrameLayout.LayoutParams(dp(TOUCH_TOGGLE_WIDTH_DP),dp(42),Gravity.TOP|Gravity.RIGHT);
+        box.topMargin=dp(4);box.rightMargin=dp(MAP_HIT_DP+4);
         root.addView(touchToggle,box);
         setContentView(root);
         updateToggle();
@@ -1615,6 +1627,12 @@ public final class MainActivity extends Activity implements InputManager.InputDe
         return assigned[0]==device&&device>=0?0:split&&assigned[1]==device&&device>=0?1:-1;
     }
 
+    static boolean acceptsMatchKey(boolean split,boolean pad,int seat,int key){
+        if(pad)return seat>=0&&seat<(split?2:1);
+        // System Back can pause split-screen without giving the keyboard a seat.
+        return !split||key==KeyEvent.KEYCODE_BACK;
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int key=event.getKeyCode(), seat=inputSeat(event.getDeviceId());
         boolean pad=isPad(event), pressed=event.getAction()==KeyEvent.ACTION_DOWN;
@@ -1672,7 +1690,7 @@ public final class MainActivity extends Activity implements InputManager.InputDe
             }
             return super.dispatchKeyEvent(event);
         }
-        if(!pad&&split || pad&&(seat<0 || seat>=(split?2:1))) return true;
+        if(!acceptsMatchKey(split,pad,seat,key))return true;
         if(!pad&&key!=KeyEvent.KEYCODE_BACK&&key!=KeyEvent.KEYCODE_ESCAPE){
             key=matchKeys==null?KeyEvent.KEYCODE_UNKNOWN:matchKeys.logical(key);
         }
@@ -2715,7 +2733,7 @@ public final class MainActivity extends Activity implements InputManager.InputDe
         }
         private void drawMatchHeader(Canvas c,Status status,int i,int seats,float left,float width,String clock,int level){
             // Leave space for pause, the map and the controller toggle on the outer right edge only.
-            float reserve=split?(i==1?dp(48):0):!controllers.isEmpty()?dp(194):touchVisible?dp(102):dp(48);
+            float reserve=split?(i==1?dp(48):0):!controllers.isEmpty()?dp(MAP_HIT_DP+TOUCH_TOGGLE_WIDTH_DP+8):touchVisible?dp(MAP_HIT_DP+2):dp(48);
             float x=left+dp(8),span=width-reserve-dp(16);
             float bar=Math.min(dp(292),span),size=Math.min(dp(14),bar/17f);
             boolean tight=span<dp(440);
@@ -3055,7 +3073,7 @@ public final class MainActivity extends Activity implements InputManager.InputDe
             switch(e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:case MotionEvent.ACTION_POINTER_DOWN:
                     if(y<dp(43)&&x>getWidth()-dp(53)){pauseGame(false);return true;}
-                    if(!split&&touchVisible&&y<dp(43)&&x>getWidth()-dp(100)){mapOverlay[0]=(mapOverlay[0]+1)%3;return true;}
+                    if(!split&&touchVisible&&y<dp(43)&&x>getWidth()-dp(MAP_HIT_DP)){mapOverlay[0]=(mapOverlay[0]+1)%3;return true;}
                     if(!split&&touchVisible&&state.get().seat[0][35]>0){
                         int bit=x<getWidth()/2f?USE:FIRE;
                         float cx=getWidth()*(bit==USE?.12f:.88f);
