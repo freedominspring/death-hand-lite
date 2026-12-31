@@ -162,7 +162,7 @@ impl Backup {
         let clean = farm::Farm::load(&stage, &copy)?;
         let mut balances = vec![];
         for (slot, &old) in ids.iter().enumerate() {
-            if self.roster[old] != copy[slot] {
+            if !self.roster[old].same_saved_data(&copy[slot]) {
                 return Err(bad());
             }
             let wallet = &farm.state.wallets[old];

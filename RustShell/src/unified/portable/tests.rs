@@ -806,6 +806,28 @@ fn imported_names_cannot_block_activating_and_exporting_empty_seats() {
     assert!(back[2].pin.as_ref().unwrap().verify(b"4567"));
 }
 #[test]
+fn native_selection_recomputes_placeholder_after_moving_a_profile() {
+    let mut doc = android();
+    doc.tables.person[1][1] = json!("profile 3");
+    let root = temp();
+    import::install(&decode(&serde_json::to_vec(&doc).unwrap()).unwrap(), &root).unwrap();
+    let dir = root.join("LiteRust-v1");
+    let mut roster = records::read(&dir).unwrap();
+    roster.edit(&dir, 2, None, Some(Pin::create(b"4567").unwrap())).unwrap();
+    assert_eq!(roster[2].label(2), "PROFILE 3-2");
+
+    let archive = root.join("native.dhlsave");
+    transfer::export(&root, &archive).unwrap();
+    let mut backup = transfer::Backup::open(&archive).unwrap();
+    let dest = root.join("selected");
+    backup.save(&dest, Some(&[false, false, true, false])).unwrap();
+    let mut restored = records::read(&dest.join("LiteRust-v1")).unwrap();
+    assert_eq!(restored[0].label(0), "PROFILE 1");
+    assert!(restored[0].pin.as_ref().unwrap().verify(b"4567"));
+    restored[0].xp += 1;
+    assert!(!roster[2].same_saved_data(&restored[0]));
+}
+#[test]
 fn portable_names_keep_sqlite_ownership_on_full_and_selected_restore() {
     let mut doc = android();
     doc.tables.person[1][1] = json!("\u{00c9}va");
@@ -871,6 +893,29 @@ fn portable_bot_display_name_cannot_claim_another_players_history() {
     assert_eq!(out.tables.run[0][6], 30);
 }
 
+#[test]
+fn mined_gold_award_follows_the_earning_wallet_on_export() {
+    let mut doc = android();
+    doc.tables.award[0][1] = json!(0); // Nova has a match award but has never mined.
+    doc.tables.listing.clear();
+    doc.tables.chain[0][2] = json!(1_600_000_000_000i64);
+    let tmp = temp();
+    import::install(&decode(&serde_json::to_vec(&doc).unwrap()).unwrap(), &tmp).unwrap();
+    let dir = tmp.join("LiteRust-v1");
+    let mut roster = records::read(&dir).unwrap();
+    let mut shop = farm::Farm::load(&dir, &roster).unwrap();
+    assert_eq!(roster[0].awards, 1);
+    // Ray refreshes the farm, but only Nova owns a miner.
+    shop.trade(1, farm::Action::Settle).unwrap();
+    shop.state.apply_mining_awards(&mut roster);
+    assert_eq!(roster[0].awards, 1 | 128);
+    assert_eq!(roster[1].awards, 0);
+
+    let bytes = encode(&dir, &["trade-00000000000000000001.json".into()]).unwrap();
+    let restored = import::parse(&decode(&bytes).unwrap()).unwrap();
+    assert_eq!(restored[0].awards, 1 | 128);
+    assert_eq!(restored[1].awards, 0);
+}
 #[test]
 fn portable_ledger_keeps_sparse_ids_signs_and_blocks_without_replaying_them() {
     let mut doc = android();

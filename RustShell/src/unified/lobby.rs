@@ -1477,6 +1477,7 @@ impl<'a> Lobby<'a> {
     fn open_market(&mut self, id: usize) {
         let zoom = self.options.display_for(self.options.owners[0]).text_scale();
         self.market = Some(market::Panel::new(id, self.shop, zoom));
+        self.shop.state.apply_mining_awards(self.roster);
     }
     fn shortcut_controls(&mut self) {
         let id = self.options.owners[self.seat];
@@ -1565,8 +1566,12 @@ impl<'a> Lobby<'a> {
             return;
         }
         if let Some(panel) = self.market.as_mut() {
+            let height = self.shop.state.height;
             if panel.nav(key, self.shop) {
                 self.market = None;
+            }
+            if self.shop.state.height != height {
+                self.shop.state.apply_mining_awards(self.roster);
             }
             return;
         }

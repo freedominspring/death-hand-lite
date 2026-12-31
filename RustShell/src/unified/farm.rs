@@ -159,6 +159,14 @@ pub struct Market {
     order: Vec<usize>,
 }
 impl Market {
+    // Mining credits live in farm journals, separate from match awards.
+    pub(super) fn apply_mining_awards(&self, roster: &mut Roster) {
+        for (profile, wallet) in roster.iter_mut().zip(&self.wallets) {
+            if wallet.earned {
+                profile.awards |= 1 << 7; // Miners Keepers
+            }
+        }
+    }
     fn new(roster: &Roster) -> Self {
         let mut order: Vec<_> = (0..roster.humans()).collect();
         // Rounding order must be stable across a display-name change and replay.

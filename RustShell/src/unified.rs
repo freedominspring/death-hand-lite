@@ -1555,11 +1555,7 @@ pub fn run(args: &[OsString], installed_launch: bool) -> Result<(), String> {
             let mut shop = farm::Farm::load(&saves, &roster).map_err(|e| e.to_string())?;
             shop.trade(0, farm::Action::Settle)
                 .map_err(|e| e.to_string())?;
-            for (p, w) in roster.iter_mut().zip(&shop.state.wallets) {
-                if w.earned {
-                    p.awards |= 128;
-                }
-            }
+            shop.state.apply_mining_awards(&mut roster);
             if check && returning {
                 for (i, p) in roster.iter().enumerate() {
                     let played = matches!(i, 1 | 2 | 4..=13);

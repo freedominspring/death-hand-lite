@@ -106,10 +106,11 @@ fn payload(dir: &Path) -> io::Result<V> {
     )?)
 }
 pub(super) fn encode(dir: &Path, files: &[String]) -> io::Result<Vec<u8>> {
-    let profiles = records::read(dir)?;
+    let mut profiles = records::read(dir)?;
     let options = Options::load(dir)?;
     let market = farm::Farm::load(dir, &profiles)?;
     let m = &market.state;
+    m.apply_mining_awards(&mut profiles);
     let doc = payload(dir)?;
     let humans = profiles.humans();
     let mut t = Tables::default();

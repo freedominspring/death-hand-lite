@@ -197,6 +197,14 @@ impl Profile {
     pub(super) fn unused(&self) -> bool {
         *self == Self { placeholder_suffix: self.placeholder_suffix, ..Self::default() }
     }
+    pub(super) fn same_saved_data(&self, other: &Self) -> bool {
+        // Moving seats or omitting a namesake can change the generated label.
+        // Keep the derived comparison for every persisted field, including aliases.
+        if self.placeholder_suffix == other.placeholder_suffix {
+            return self == other;
+        }
+        *self == Self { placeholder_suffix: self.placeholder_suffix, ..other.clone() }
+    }
     pub fn owner_label(&self, id: usize) -> String {
         if let Some(bot) = self.bot {
             format!("BOT {}", BOT[bot])
