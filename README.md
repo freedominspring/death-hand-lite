@@ -26,7 +26,9 @@ Windows requires Windows 10/11 x64, OpenGL 3.3 and .NET Framework 4.8. Solo acce
 
 ## Build and inspect
 
-Start with [BUILD.md](BUILD.md), **Standalone Rust candidate**, and [UNIFIED_ENGINE.md](UNIFIED_ENGINE.md). Use a real Git clone for revision-aware packaging. The older launcher and historical QA notes are included for reference, not as the current run path.
+**Maintaining the game?** Start with the [developer handoff and regression checklist](DEVELOPER_HANDOFF.md). It maps earlier bugs to the code, tests and expected behavior on both platforms, and lists what still needs real-device testing.
+
+For build instructions see [BUILD.md](BUILD.md), **Standalone Rust candidate**, and [UNIFIED_ENGINE.md](UNIFIED_ENGINE.md). Use a real Git clone for revision-aware packaging. The older launcher and historical QA notes are included for reference, not as the current run path.
 
 For a new clone, populate the locked Cargo dependencies before the offline build:
 
