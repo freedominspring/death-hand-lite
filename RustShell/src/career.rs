@@ -199,14 +199,16 @@ mod tests {
             action(1), action(0), action(1), action(2),
             MatchAction { kind: "headshot_kill", ..action(2) },
             MatchAction { kind: "wall_buy", ..action(2) },
+            MatchAction { kind: "wall_ammo", ..action(2) },
             MatchAction { kind: "reload_committed", ..action(1) },
             action(99),
         ];
+        let batch_len = pending.len();
         let mut one = Vec::new();
         let size = write_actions(&mut vec![action(1)], &mut one, usize::MAX).unwrap();
         let mut short = vec![0; size + 2];
         assert!(write_counted_actions(&mut pending, &mut short.as_mut_slice(), usize::MAX, &mut totals).is_err());
-        assert_eq!(pending.len(), 8);
+        assert_eq!(pending.len(), batch_len);
         assert_eq!(totals, [Activity::EMPTY; 3]);
         let mut sink = io::sink();
         assert_eq!(write_counted_actions(&mut pending, &mut sink, size, &mut totals).unwrap(), size);

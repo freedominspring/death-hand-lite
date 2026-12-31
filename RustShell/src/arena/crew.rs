@@ -123,7 +123,11 @@ impl Match<'_> {
             Offer::Wall(index) => {
                 let w = &self.rules.weapons[index];
                 let item = &mut p.inventory[index];
-                let cost = if item.owned { w.ammo_price } else { w.price };
+                let (action, cost) = if item.owned {
+                    ("wall_ammo", w.ammo_price)
+                } else {
+                    ("wall_buy", w.price)
+                };
                 if p.points < cost {
                     if human {
                         self.notice(format!("Need {cost} points"));
@@ -143,7 +147,7 @@ impl Match<'_> {
                 p.weapon = index;
                 p.reload = 0.;
                 p.sound_flags |= 8;
-                self.log_action(seat, "wall_buy", format!("{}\t{cost}", w.id));
+                self.log_action(seat, action, format!("{}\t{cost}", w.id));
             }
             Offer::Upgrade(target) => {
                 if !p.inventory[target].owned || p.upgrades[target] >= 10 {
@@ -1305,6 +1309,31 @@ mod tests {
                     .any(|a| a.kind == "wall_buy" && a.seat == g.players.len() + 1)
             );
             assert!(g.players.iter().all(|p| p.points == 500));
+        });
+    }
+
+    #[test]
+    #[ignore = "requires exported maps"]
+    fn crew_wall_ammo_is_not_another_weapon_purchase() {
+        maps(|map, g| {
+            let &(at, id) = g.rules.wall_buys.iter().find(|(xy, id)| {
+                !g.crew_packs[0].inventory[*id].owned
+                    && can_mount_red_dot(&g.rules.weapons[*id].id)
+                    && g.crew_in_reach(*xy, Offer::Wall(*id))
+            }).unwrap();
+            let gun = &g.rules.weapons[id];
+            g.enemies[0].xy = at;
+            g.enemies[0].record[3] = gun.price + gun.ammo_price;
+            assert!(g.crew_use(0, Offer::Wall(id)), "{map}");
+            g.enemies[0].reserve = 0;
+            assert!(g.crew_use(0, Offer::Wall(id)), "{map}");
+            assert_eq!(g.enemies[0].record[3], 0);
+            assert!(g.enemies[0].reserve > 0);
+            let mut activity = [crate::career::Activity::EMPTY; 12];
+            for event in &g.actions { crate::career::Activity::record(&mut activity, event); }
+            assert_eq!(activity[g.players.len()].buys, 1);
+            assert_eq!(activity.iter().map(|a| a.buys).sum::<i32>(), 1);
+            assert!(g.actions.iter().any(|a| a.kind == "wall_ammo" && a.seat == g.players.len()));
         });
     }
 

@@ -113,6 +113,10 @@ at the action, alongside the active match clock, and flushes pending actions
 on a normal match end or leave. Prior Android dev38 records used the match
 clock to estimate UTC; they are still readable. Windows uses UTC ISO-8601.
 
+New match logs use `wall_buy` for a weapon purchase and `wall_ammo` for a
+refill. Only a weapon purchase increases the weapons bought counter. Older
+logs may use `wall_buy` for both actions.
+
 Old matches do not gain events the game did not record. These files are not
 replays: they do not timestamp every movement frame, enemy/bot action, button
 held, menu navigation event or every computed shotgun pellet. Windows records

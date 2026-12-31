@@ -2555,18 +2555,28 @@ impl<'a> Match<'a> {
         // The same cached navigation fields drive both entrance selection and pursuit.
         // Refresh immediately after a door opens, even when neither seat has moved.
         self.refresh_paths();
+        // When every human is spectating, a living teammate can still clear
+        // the wave. Keep these routes separate from the seat-indexed cache.
+        let mut crew = Vec::new();
+        if !self.players.iter().any(|p| p.hp > 0.) {
+            for e in self.enemies.iter().filter(|e| e.crew && e.hp > 0.) {
+                crew.push((e.xy, e.yaw, build_field(&self.grid, self.scene, e.xy)));
+            }
+        }
         let mut best=None;
         let mut high=f64::NEG_INFINITY;
         for (i,&(xy,room)) in self.rules.spawns.iter().enumerate() {
             if !self.rooms[room] || self.grid.blocks_radius(xy,0.28) || self.near_occupied(xy,0.8){continue;}
             let cell=xy[1] as usize*self.scene.width+xy[0] as usize;
-            let steps=self.path.iter().filter_map(|f|f.get(cell)).copied().min().unwrap_or(u16::MAX);
+            let steps = self.path.iter().chain(crew.iter().map(|(_, _, field)| field))
+                .filter_map(|f| f.get(cell)).copied().min().unwrap_or(u16::MAX);
             if steps==u16::MAX {continue;}
             let mut seen=false;let mut closest=f64::INFINITY;
-            for p in self.players.iter().filter(|p|p.hp>0.) {
-                closest=closest.min(distance(p.xy,xy));
-                let angle=(xy[1]-p.xy[1]).atan2(xy[0]-p.xy[0]);
-                seen|=wrap(angle-p.yaw).abs()<=0.72 && clear(&self.grid,p.xy,xy);
+            let humans = self.players.iter().filter(|p| p.hp > 0.).map(|p| (p.xy, p.yaw));
+            for (at, yaw) in humans.chain(crew.iter().map(|&(at, yaw, _)| (at, yaw))) {
+                closest=closest.min(distance(at,xy));
+                let angle=(xy[1]-at[1]).atan2(xy[0]-at[0]);
+                seen|=wrap(angle-yaw).abs()<=0.72 && clear(&self.grid,at,xy);
             }
             if closest<3. {continue;}
             // Prefer nearby routes without forcing all spawns onto the nearest door.
@@ -3242,6 +3252,7 @@ impl<'a> Match<'a> {
             && p.energy > 0.
             && p.heal == 0.
         {
+            p.hold_buy = None;
             p.heal = 3.25;
             self.totals[seat].heals += 1;
             append_match_action(&mut self.actions,self.seconds,seat,"heal_started","amulet".into());
@@ -3262,6 +3273,7 @@ impl<'a> Match<'a> {
         if new_press & THROW != 0 && p.throw_anim <= 0. {
             let k = p.selected_item;
             if p.items[k] > 0 {
+                p.hold_buy = None;
                 p.items[k] -= 1;
                 if k==0 && self.scene.facades.is_empty() {
                     p.pending_frag=true;p.throw_anim=0.46;p.reload=0.;p.ads=0.;
@@ -3289,6 +3301,7 @@ impl<'a> Match<'a> {
             return;
         }
         if new_press & MELEE != 0 && p.melee_wait == 0. {
+            p.hold_buy = None;
             p.knife = KNIFE_TIME;
             p.melee_wait = KNIFE_RECOVERY;
             p.reload = 0.;
@@ -8006,6 +8019,53 @@ mod environmental_parity {
     }
 
     #[test]
+    #[ignore = "requires authored maps"]
+    fn interrupted_wall_hold_never_spends_points_after_turning_back() {
+        let root = std::env::var("DHLITE_MOBILE_DATA").unwrap();
+        for (map, weapon, action) in [
+            ("bunker", "bunker_ak47", MELEE),
+            ("bunker", "bunker_ak47", THROW),
+            ("colditz", "ww2_webley_mk_vi", HEAL),
+        ] {
+            let c = crate::content::Content::load(Path::new(&root), map, Mode::Survival).unwrap();
+            let gun = c.rules.weapons.iter().position(|w| w.id == weapon).unwrap();
+            let (v, _) = c.rules.panels.iter().find(|(_, w)| *w == gun).unwrap();
+            let &(xy, _) = c.rules.wall_buys.iter().find(|(_, w)| *w == gun).unwrap();
+            let dx = (v[0][0] + v[2][0]) * 0.5 - xy[0];
+            let dy = (v[0][1] + v[2][1]) * 0.5 - xy[1];
+            let yaw = dy.atan2(dx);
+            for (seat, button) in [(0, USE), (1, SMART_USE)] {
+                let mut g = Match::new(&c.scene, &c.rules, Mode::Survival, true, 0, 0);
+                let p = &mut g.players[seat];
+                p.xy = xy;
+                p.yaw = yaw;
+                p.hp = 45.;
+                p.points = 9000;
+                p.inventory[gun].owned = true;
+                p.inventory[gun].reserve = 0;
+                p.items[0] = 1;
+                g.control(seat, Input { buttons: button, ..Input::default() }, 1. / 60.);
+                assert_eq!(g.players[seat].hold_buy.map(|(id, _)| id), Some(gun));
+                g.control(seat, Input { buttons: button | action, ..Input::default() }, 1. / 60.);
+                if action == HEAL { assert!(g.players[seat].heal > 0.); }
+                g.players[seat].yaw = yaw + PI;
+                assert_eq!(g.wall_offer(seat), None);
+                g.control(seat, Input::default(), 1. / 60.);
+                g.players[seat].yaw = yaw;
+                for _ in 0..210 {
+                    g.control(seat, Input::default(), 1. / 60.);
+                }
+                assert_eq!(g.players[seat].points, 9000, "action={action} seat={seat}");
+                assert_eq!(g.players[seat].inventory[gun].reserve, 0);
+                // A fresh, deliberate tap must still work.
+                g.control(seat, Input { buttons: button, ..Input::default() }, 1. / 60.);
+                g.control(seat, Input::default(), 1. / 60.);
+                assert_eq!(g.players[seat].points, 9000 - c.rules.weapons[gun].ammo_price);
+            }
+        }
+    }
+
+    #[test]
     fn offline_dm_reticle_boundaries() {
         for dist in [1.5_f64,6.,24.] {for radius in [0.34_f64,0.36] {
             let size=(540./dist*0.92).clamp(34.,240.).floor()/540.;
@@ -8194,6 +8254,43 @@ mod environmental_parity {
             assert!(g.finished);
         }}}
     }
+    #[test]
+    #[ignore = "requires authored maps"]
+    fn surviving_crew_can_finish_a_wave_without_human_revives() {
+        let root = std::env::var("DHLITE_MOBILE_DATA").unwrap();
+        for map in ["bunker", "colditz"] {
+            for (mode, split) in [(Mode::Survival, false), (Mode::Survival, true), (Mode::Competitive, true)] {
+                let c = crate::content::Content::load(Path::new(&root), map, mode).unwrap();
+                for allies in [1, 3] {
+                    let mut g = Match::seeded(&c.scene, &c.rules, mode, split, allies, 0, 83, false);
+                    g.revives = false;
+                    g.refresh_paths();
+                    for p in &mut g.players { p.hp = 0.; }
+                    g.spawn_left = 1;
+                    g.spawn_cooldown = 0.;
+                    for _ in 0..180 {
+                        g.step(&[Input::default(); 2], 1. / 60.);
+                        if g.spawn_left == 0 { break; }
+                    }
+                    assert!(!g.finished && g.players.iter().all(|p| p.hp <= 0.));
+                    assert_eq!(g.spawn_left, 0, "{map} split={split} allies={allies}: wave stalled");
+                    assert!(g.enemies.iter().any(|e| !e.crew && e.hp > 0.));
+                    assert!(g.path.iter().all(Vec::is_empty));
+                    // Let the crew kill the last enemy and survive intermission.
+                    for _ in 0..3600 {
+                        g.step(&[Input::default(); 2], 1. / 60.);
+                        if g.finished || g.wave == 2 { break; }
+                    }
+                    assert_eq!(g.wave, 2, "{map} split={split} allies={allies}");
+                    assert!(g.players.iter().all(|p| p.hp > 0.));
+                    g.refresh_paths();
+                    assert_eq!(g.path.len(), g.players.len());
+                    assert!(g.path.iter().all(|field| !field.is_empty()));
+                }
+            }
+        }
+    }
+
     #[test]
     #[ignore="requires authored maps"]
     fn survival_entrances_follow_open_doors_and_both_seats() {
