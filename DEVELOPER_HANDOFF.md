@@ -49,6 +49,9 @@ $checks = @(
     'mp_audit_modes_seats_scores_and_endings'
     'bots_horde_starts_at_story_spawn_and_produces_hostiles'
     'wall_buy_prompt_and_charge_follow_each_seats_view'
+    'interrupted_wall_hold_never_spends_points_after_turning_back'
+    'crew_wall_ammo_is_not_another_weapon_purchase'
+    'surviving_crew_can_finish_a_wave_without_human_revives'
     'zombie_spectators_cycle_without_borrowing_rewards_or_input'
     'bot_helicopter_journal_matches_score_and_feed'
     'sprint_and_fire_cancel_reload_without_moving_uncommitted_rounds'
@@ -107,6 +110,8 @@ Use these as acceptance criteria. If a rule intentionally changes, update its te
 - **Prompt priority.** With low ammo and reserve, expect the current binding (default keyboard R or Xbox X). Test both seats with different bindings. An eligible interaction wins; do not offer Reload while reloading, sprinting, spectating or out of reserve. Check `reload_only_when_possible_and_low` and `prompts_follow_seat_binding_and_disconnect` in [prompts.rs](RustShell/src/unified/hud/prompts.rs).
 - **Ammo conservation.** Compare clip plus reserve before and after one shot, then across the reload commit point. One ordinary shot spends one; reloading transfers only the missing rounds. Cancel before and after commit, pause mid-animation, then switch and return. No duplication or lost rounds. Holding touch Fire on a semi-auto repeats at the weapon cadence; it must not repeat menu presses. Check `finger_hold_respects_cadence_release_reload_and_swap`. Check the same gun and optic from hip through ADS, fire and reload, especially shotgun and Thompson. Sprint cancels ADS.
 - **Wrong wall purchase.** Bunker: P1 at (4.36, 20.28) aims at the AK-47; P2 at (4.36, 20.75) aims at the shotgun. Both are in overlap range. Assert artwork, price, prompt, received weapon, buyer and exact debit together. Aim away mid-hold or lose focus: no accidental ammo order. Compare [wall-buy history](Android/QA_DEV36.md) with [WallBuyActivityCheck](Android/tests/WallBuyActivityCheck.java). Also check the Thompson from the reachable side of the wall.
+- **Interrupted purchase.** Hold Use at an owned wall gun with an empty reserve. Start melee, a throw or Colditz healing, turn away, release Use and look back. Only a fresh tap should buy ammunition. Check the debit and verify the weapon purchase count stays unchanged for both humans and bots.
+- **Android controls.** With a controller attached, adjust Look sensitivity both ways on Controls. In solo play, enable touch and tap MAP without hiding touch. In split play, press and release system Back to pause once. A canceled release or an unassigned controller must leave play running.
 - **Audio goes silent after play.** Run repeated split fights, loud overlapping shots, pause/resume and a rematch. Verify new shots remain audible without a backlog. The [Windows voice tests](RustShell/src/unified/audio/playback.rs) exercise retry and recycling. A silent PCM probe, queued event or successful API call does not prove audible sound. Check [Android playback](Android/src/com/melodiumhouse/deathhandlite/GameSounds.java) separately.
 
 ### Rules, bots and spectators
@@ -114,6 +119,7 @@ Use these as acceptance criteria. If a rule intentionally changes, update its te
 | Scenario | Pass condition |
 | --- | --- |
 | Start Horde with bots after Team Deathmatch | Both survival maps use the story spawn with reachable allies and hostile waves. No team score or support streaks. Open several doors and sample later spawns beyond the start room. Check `bots_horde_starts_at_story_spawn_and_produces_hostiles` and `survival_entrances_follow_open_doors_and_both_seats`. |
+| All humans down with bot revives off | Leave one hostile due to spawn on Bunker and Colditz. The crew can finish the wave and surviving allies see the humans return after intermission. |
 | Wounded, trapped or broke ally | Bots must respect walls, range, ammunition, prices, power, cooldowns and inventory. Test a door, wall upgrade, mystery box and rescue interruption. No teleport or free refill. Only Colditz Zombies permits amulet healing; it spends energy and precludes firing while channeling. Start with the tests in `arena/crew.rs`. |
 | Competitive scoring | Nine maps x four rules x solo/split = 72 **fixture combinations**, not 72 full playthroughs. Check team spawn and markers, no double kill credit, feed, score leader and frozen final standings. FFA targets 30; Team Deathmatch targets 100 or ten minutes. In Hardpoint the radar marker and floor color must follow control. |
 | Search and Destroy | Retrieve the bomb, drop on carrier death, recover it, plant at either site, defend or defuse. Confirm only one owner, human pickup opportunity before allied bots, and round reset for both seats. Check `search_rounds_use_floor_sites_and_restore_both_seats`. Also run natural rounds: log first contact, plants, defuses and stalls, not just the winner. |
@@ -126,6 +132,8 @@ Use these as acceptance criteria. If a rule intentionally changes, update its te
 2. Export one `.dhlsave`. Test selecting P2 alone and all profiles, then travel Windows to Android and back. Android full restore **replaces** local careers and the shared farm; Windows restores into a separate career. Selected imports must not grant the farm or another player's history. Compare weapon IDs, binding ownership, bot identity, results and timestamps, not only total XP.
 3. Exercise cancellation, a truncated copy and an interrupted restore on isolated storage. Relaunch before trusting the result. No partial economy/preferences swap, silent truncation or replayed XP. Older records may legitimately lack new fields. Never synthesize past events. Keep a pre-upgrade export: older readers cannot necessarily open a new archive.
 4. Test legacy Windows import on Windows first, then re-export for Android. Check [Test-ProfileRoundTrip.ps1](RustShell/Test-ProfileRoundTrip.ps1) for required legacy inputs, [CareerCheck](Android/tests/CareerCheck.java) and [the guest rollback procedure](Android/tests/rollback/README.md). If an old binary or fixture is missing, record the gap rather than substituting current data.
+5. Earn the first GOLD payout on Windows and let a different profile refresh the market. After transfer to Android, only the miner owner should gain Miners Keepers. Open List or send an item and select a short miner ID such as `rig-1`.
+6. On Windows, import a profile named PROFILE 3, set a PIN on the auto-named PROFILE 3-2 seat and restore only that seat from a native backup. Check the PIN and progress under the new PROFILE 1 label.
 
 ## Next device pass
 
